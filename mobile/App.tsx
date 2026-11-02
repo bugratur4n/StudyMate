@@ -1,595 +1,500 @@
-import { useState } from 'react';
-import { StatusBar } from 'expo-status-bar';
+
+import React, { useState } from 'react';
 import {
+  Alert,
+  Linking,
+  SafeAreaView,
+  ScrollView,
+  StatusBar,
   StyleSheet,
   Text,
-  View,
-  TouchableOpacity,
-  SafeAreaView,
   TextInput,
-  ScrollView,
-  ImageBackground,
-  Linking,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 
-const API_URL = 'http://192.168.1.33:3000';
+type Resource = {
+  id: number;
+  course: string;
+  title: string;
+  url: string;
+  type: string;
+};
 
-type Screen =
-  | 'welcome'
-  | 'login'
-  | 'register'
-  | 'home'
-  | 'messages'
-  | 'resources';
+type Message = {
+  id: number;
+  text: string;
+  sender: string;
+};
+
+const courses = [
+  'Algoritma ve Programlama',
+  'Veri Yapıları',
+  'Nesne Tabanlı Programlama',
+  'Ayrık Matematik',
+  'Yapay Zeka',
+  'Bilgisayar Organizasyonu',
+  'İşletim Sistemleri',
+  'Veri Tabanı Yönetimi',
+  'Bilgisayar Ağları',
+  'Yazılım Mühendisliği',
+];
+
+const icons = ['⌘', '⌗', '◈', '∑', '✧', '▣', '⚙', '▤', '◎', '◇'];
 
 export default function App() {
-  const [screen, setScreen] = useState<Screen>('welcome');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [name, setName] = useState('');
-  const [surname, setSurname] = useState('');
+  const [screen, setScreen] = useState<'courses' | 'resources' | 'messages'>('courses');
+  const [selectedCourse, setSelectedCourse] = useState('');
+  const [title, setTitle] = useState('');
+  const [url, setUrl] = useState('');
+  const [resourceType, setResourceType] = useState('PDF');
+  const [resources, setResources] = useState<Resource[]>([]);
   const [message, setMessage] = useState('');
-  const [messages, setMessages] = useState<string[]>([]);
-  const [resourceTitle, setResourceTitle] = useState('');
-  const [resourceCourse, setResourceCourse] = useState('');
-  const [resourceUrl, setResourceUrl] = useState('');
+  const [messages, setMessages] = useState<Message[]>([
+    { id: 1, text: 'Merhaba! Birlikte çalışmak isteyen var mı?', sender: 'StudyMate' },
+  ]);
 
-const [resources, setResources] = useState<
-  { title: string; course: string; url: string }[]
->([]);
-  const [loading, setLoading] = useState(false);
-  const [token, setToken] = useState('');
+  const filteredResources = resources.filter(
+    item => item.course === selectedCourse
+  );
 
-  const goBack = () => setScreen('home');
-   
-  const handleAuth = async () => {
-  if (!email.trim() || !password.trim()) {
-    alert('Lütfen e-posta ve şifre alanlarını doldur.');
-    return;
-  }
+  const addResource = () => {
+    if (!title.trim() || !url.trim()) {
+      Alert.alert('Eksik bilgi', 'Kaynak adı ve bağlantı gir.');
+      return;
+    }
 
-  if (screen === 'register' && (!name.trim() || !surname.trim())) {
-    alert('Lütfen ad ve soyad alanlarını doldur.');
-    return;
-  }
+    const finalUrl = url.startsWith('http') ? url : `https://${url}`;
 
-  setLoading(true);
-
-  try {
-    const endpoint =
-      screen === 'login' ? '/api/auth/login' : '/api/auth/register';
-
-    const body =
-      screen === 'login'
-        ? { email: email.trim(), password }
-        : {
-            first_name: name.trim(),
-            last_name: surname.trim(),
-            email: email.trim(),
-            password,
-          };
-
-    const response = await fetch(`${API_URL}${endpoint}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
+    setResources([
+      ...resources,
+      {
+        id: Date.now(),
+        course: selectedCourse,
+        title: title.trim(),
+        url: finalUrl,
+        type: resourceType,
       },
-      body: JSON.stringify(body),
-    });
+    ]);
 
-    const data = await response.json();
+    setTitle('');
+    setUrl('');
+  };
 
-    if (!response.ok) {
-      alert(data.message || 'İşlem başarısız oldu.');
-      return;
-    }
+  const addMessage = () => {
+    if (!message.trim()) return;
 
-    if (screen === 'login') {
-      setToken(data.token);
-      alert('Giriş başarılı!');
-    } else {
-      alert('Kayıt başarılı! Şimdi giriş yapabilirsin.');
-      setScreen('login');
-      setPassword('');
-      return;
-    }
+    setMessages([
+      ...messages,
+      { id: Date.now(), text: message.trim(), sender: 'Sen' },
+    ]);
+    setMessage('');
+  };
 
-    setScreen('home');
-  } catch (error) {
-    alert('Sunucuya bağlanılamadı. Backend ve Wi-Fi bağlantısını kontrol et.');
-    console.error(error);
-  } finally {
-    setLoading(false);
-  }
-};
-return (
- <ImageBackground
-  source={require('./assets/images/welcome-bg.png')}
-  style={styles.background}
-  resizeMode="stretch"
->
-    <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }}>
-      <StatusBar style="light" />
+  const Header = () => (
+    <View style={styles.header}>
+      <View style={styles.logo}>
+        <Text style={styles.logoText}>S</Text>
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={styles.brand}>StudyMate</Text>
+        <Text style={styles.tagline}>LEARN • SHARE • GROW</Text>
+      </View>
+      <View style={styles.onlineBadge}>
+        <View style={styles.onlineDot} />
+        <Text style={styles.onlineText}>Çevrimiçi</Text>
+      </View>
+    </View>
+  );
 
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-      >
-        {screen !== 'welcome' && (
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() =>
-              setScreen(
-                screen === 'login' || screen === 'register'
-                  ? 'welcome'
-                  : 'home'
-              )
-            }
-          >
-            <Text style={styles.backText}>← Geri</Text>
-          </TouchableOpacity>
-        )}
-
-        {screen !== 'home' && (
-          <View style={styles.logo}>
-            <Text style={styles.logoText}>S</Text>
-          </View>
-        )}
-
-        <Text style={styles.title}>
-          {screen === 'welcome' || screen === 'home'
-            ? 'StudyMate'
-            : screen === 'login'
-              ? 'Tekrar Hoş Geldin!'
-              : screen === 'register'
-                ? 'Bize Katıl!'
-                : screen === 'messages'
-                  ? 'Mesajlaşma'
-                  : 'Kaynak Paylaşımı'}
-        </Text>
-
-        {screen === 'welcome' && (
-          <>
-            <Text style={styles.subtitle}>
-              Birlikte öğren, birlikte başar!
-            </Text>
-            <Text style={styles.description}>
-              Üniversite hayatında yeni arkadaşlar edin, ders notlarını paylaş
-              ve birlikte geliş.
-            </Text>
-            <TouchableOpacity
-              style={styles.primary}
-              onPress={() => setScreen('login')}
-            >
-              <Text style={styles.primaryText}>Giriş Yap</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.secondary}
-              onPress={() => setScreen('register')}
-            >
-              <Text style={styles.secondaryText}>Kayıt Ol</Text>
-            </TouchableOpacity>
-          </>
-        )}
-
-        {(screen === 'login' || screen === 'register') && (
-          <>
-            <Text style={styles.subtitle}>
-              {screen === 'login'
-                ? 'Hesabına giriş yap.'
-                : 'Yeni hesabını oluştur.'}
-            </Text>
-
-            {screen === 'register' && (
-              <>
-                <TextInput
-                  style={styles.input}
-                  placeholder="Ad"
-                  placeholderTextColor="#94A3B8"
-                  value={name}
-                  onChangeText={setName}
-                />
-                <TextInput
-                  style={styles.input}
-                  placeholder="Soyad"
-                  placeholderTextColor="#94A3B8"
-                  value={surname}
-                  onChangeText={setSurname}
-                />
-              </>
-            )}
-
-            <TextInput
-              style={styles.input}
-              placeholder="E-posta adresi"
-              placeholderTextColor="#94A3B8"
-              value={email}
-              onChangeText={setEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-            />
-            <TextInput
-              style={styles.input}
-              placeholder="Şifre"
-              placeholderTextColor="#94A3B8"
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-            />
+  const Navigation = () => (
+    <View style={styles.nav}>
       <TouchableOpacity
-      style={styles.primary}
-      onPress={handleAuth}
-      disabled={loading}
->
-      <Text style={styles.primaryText}>
-       {loading
-      ? 'Lütfen bekle...'
-      : screen === 'login'
-        ? 'Giriş Yap'
-        : 'Hesap Oluştur'}
-      </Text>
-    </TouchableOpacity>
+        style={[styles.navItem, screen === 'courses' && styles.navActive]}
+        onPress={() => setScreen('courses')}
+      >
+        <Text style={[styles.navText, screen === 'courses' && styles.navTextActive]}>
+          ◈  Dersler
+        </Text>
+      </TouchableOpacity>
 
-            <TouchableOpacity
-              onPress={() =>
-                setScreen(screen === 'login' ? 'register' : 'login')
-              }
-            >
-              <Text style={styles.link}>
-                {screen === 'login'
-                  ? 'Hesabın yok mu? Kayıt Ol'
-                  : 'Zaten hesabın var mı? Giriş Yap'}
-              </Text>
-            </TouchableOpacity>
-          </>
-        )}
+      <TouchableOpacity
+        style={[styles.navItem, screen === 'resources' && styles.navActive]}
+        onPress={() => selectedCourse
+          ? setScreen('resources')
+          : Alert.alert('Ders seç', 'Önce bir ders seçmelisin.')}
+      >
+        <Text style={[styles.navText, screen === 'resources' && styles.navTextActive]}>
+          ▤  Kaynaklar
+        </Text>
+      </TouchableOpacity>
 
-        {screen === 'home' && (
+      <TouchableOpacity
+        style={[styles.navItem, screen === 'messages' && styles.navActive]}
+        onPress={() => setScreen('messages')}
+      >
+        <Text style={[styles.navText, screen === 'messages' && styles.navTextActive]}>
+          ◎  Mesajlar
+        </Text>
+      </TouchableOpacity>
+    </View>
+  );
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="light-content" />
+      <Header />
+      <Navigation />
+
+      <ScrollView contentContainerStyle={styles.content}>
+        {screen === 'courses' && (
           <>
-            <Text style={styles.subtitle}>Birlikte öğren, birlikte başar!</Text>
-
-            <TouchableOpacity
-              style={styles.menuCard}
-              onPress={() => setScreen('messages')}
-            >
-              <Text style={styles.cardTitle}>💬 Mesajlaşma</Text>
-              <Text style={styles.cardDescription}>
-                Mesaj yaz ve mesaj listesini görüntüle.
+            <View style={styles.hero}>
+              <Text style={styles.eyebrow}>ÖĞRENME ALANIN</Text>
+              <Text style={styles.heroTitle}>Birlikte öğren,</Text>
+              <Text style={styles.heroTitleGreen}>birlikte geliş.</Text>
+              <Text style={styles.heroDesc}>
+                Dersini seç, kaynaklarını keşfet ve çalışma arkadaşlarını bul.
               </Text>
-            </TouchableOpacity>
+            </View>
 
-            <TouchableOpacity
-              style={styles.menuCard}
-              onPress={() => setScreen('resources')}
-            >
-              <Text style={styles.cardTitle}>📚 Kaynak Paylaşımı</Text>
-              <Text style={styles.cardDescription}>
-                Ders kaynaklarını ekle ve listele.
-              </Text>
-            </TouchableOpacity>
+            <View style={styles.sectionHeader}>
+              <View>
+                <Text style={styles.sectionTitle}>Derslerin</Text>
+                <Text style={styles.sectionSub}>Çalışmak istediğin dersi seç</Text>
+              </View>
+              <Text style={styles.count}>{courses.length} DERS</Text>
+            </View>
 
-            <TouchableOpacity
-              style={styles.secondary}
-              onPress={() => setScreen('welcome')}
-            >
-              <Text style={styles.secondaryText}>Çıkış Yap</Text>
-            </TouchableOpacity>
-          </>
-        )}
-
-        {screen === 'messages' && (
-          <>
-            <Text style={styles.subtitle}>Mesajını yaz</Text>
-
-            {messages.length === 0 ? (
-              <Text style={styles.empty}>Henüz mesaj eklenmedi.</Text>
-            ) : (
-              messages.map((item, index) => (
-                <View key={index} style={styles.listItem}>
-                  <Text style={styles.listText}>{item}</Text>
-                </View>
-              ))
-            )}
-
-            <TextInput
-              style={styles.input}
-              placeholder="Mesajını buraya yaz..."
-              placeholderTextColor="#94A3B8"
-              value={message}
-              onChangeText={setMessage}
-              multiline
-            />
-
-            <TouchableOpacity
-              style={styles.primary}
-              onPress={() => {
-                if (!message.trim()) {
-                  alert('Lütfen bir mesaj yaz.');
-                  return;
-                }
-                setMessages([...messages, message.trim()]);
-                setMessage('');
-              }}
-            >
-              <Text style={styles.primaryText}>Mesaj Ekle</Text>
-            </TouchableOpacity>
-
-            <Text style={styles.note}>
-              Bu demo sürümünde mesajlar yalnızca bu ekranda tutulur; başka
-              kullanıcılara gönderilmez.
-            </Text>
-
-            <TouchableOpacity style={styles.secondary} onPress={goBack}>
-              <Text style={styles.secondaryText}>Ana Menüye Dön</Text>
-            </TouchableOpacity>
+            <View style={styles.courseGrid}>
+              {courses.map((course, index) => (
+                <TouchableOpacity
+                  key={course}
+                  style={[
+                    styles.courseCard,
+                    selectedCourse === course && styles.courseSelected,
+                  ]}
+                  onPress={() => {
+                    setSelectedCourse(course);
+                    setScreen('resources');
+                  }}
+                >
+                  <View style={styles.courseTop}>
+                    <View style={styles.courseIcon}>
+                      <Text style={styles.courseIconText}>{icons[index]}</Text>
+                    </View>
+                    <Text style={styles.arrow}>↗</Text>
+                  </View>
+                  <Text style={styles.courseName}>{course}</Text>
+                  <Text style={styles.courseAction}>Kaynakları görüntüle</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
           </>
         )}
 
         {screen === 'resources' && (
           <>
-            <Text style={styles.subtitle}>Ders kaynağı ekle</Text>
-
-            <TextInput
-              style={styles.input}
-              placeholder="Örn. Veri Yapıları ders notları"
-              placeholderTextColor="#94A3B8"
-              value={resourceTitle}
-              onChangeText={setResourceTitle}
-            />
-           <TextInput
-  style={styles.input}
-  placeholder="Ders adı (Örn. Veri Yapıları)"
-  placeholderTextColor="#94A3B8"
-  value={resourceCourse}
-  onChangeText={setResourceCourse}
-/>
-
-<TextInput
-  style={styles.input}
-  placeholder="Kaynak bağlantısı (Google Drive vb.)"
-  placeholderTextColor="#94A3B8"
-  value={resourceUrl}
-  onChangeText={setResourceUrl}
-  autoCapitalize="none"
-  keyboardType="url"
-/>
-            <TouchableOpacity
-              style={styles.primary}
-              onPress={() => {
-                if (!resourceTitle.trim()) {
-                  alert('Lütfen kaynak adını yaz.');
-                  return;
-                }
-               
-if (!resourceCourse.trim()) {
-  alert('Lütfen ders adını yaz.');
-  return;
-}
-
-if (!resourceUrl.trim()) {
-  alert('Lütfen kaynak bağlantısını yaz.');
-  return;
-}
-
-const formattedUrl = /^https?:\/\//i.test(resourceUrl.trim())
-  ? resourceUrl.trim()
-  : `https://${resourceUrl.trim()}`;
-
-setResources([
-  ...resources,
-  {
-    title: resourceTitle.trim(),
-    course: resourceCourse.trim(),
-    url: formattedUrl,
-  },
-]);
-
-setResourceTitle('');
-setResourceCourse('');
-setResourceUrl('');
-
-              }}
-            >
-              <Text style={styles.primaryText}>Kaynak Ekle</Text>
+            <TouchableOpacity onPress={() => setScreen('courses')}>
+              <Text style={styles.back}>← Derslere dön</Text>
             </TouchableOpacity>
 
-            <Text style={styles.sectionTitle}>Paylaşılan kaynaklar</Text>
+            <Text style={styles.eyebrow}>SEÇİLİ DERS</Text>
+            <Text style={styles.pageTitle}>{selectedCourse || 'Ders kaynakları'}</Text>
+            <Text style={styles.sectionSub}>
+              Bu derse ait çalışma materyallerini paylaş.
+            </Text>
 
-            {resources.length === 0 ? (
-              <Text style={styles.empty}>Henüz kaynak eklenmedi.</Text>
+            <View style={styles.panel}>
+              <Text style={styles.panelTitle}>Yeni kaynak ekle</Text>
+              <Text style={styles.inputLabel}>KAYNAK ADI</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Örn. Hafta 3 ders notları"
+                placeholderTextColor="#718096"
+                value={title}
+                onChangeText={setTitle}
+              />
+
+              <Text style={styles.inputLabel}>BAĞLANTI</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="https://..."
+                placeholderTextColor="#718096"
+                value={url}
+                onChangeText={setUrl}
+                autoCapitalize="none"
+              />
+
+              <Text style={styles.inputLabel}>KAYNAK TÜRÜ</Text>
+              <View style={styles.typeRow}>
+                {['PDF', 'Video', 'Link'].map(type => (
+                  <TouchableOpacity
+                    key={type}
+                    style={[styles.typeButton, resourceType === type && styles.typeActive]}
+                    onPress={() => setResourceType(type)}
+                  >
+                    <Text style={[styles.typeText, resourceType === type && styles.typeTextActive]}>
+                      {type}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+
+              <TouchableOpacity style={styles.primaryButton} onPress={addResource}>
+                <Text style={styles.primaryButtonText}>＋  Kaynağı paylaş</Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.sectionHeader}>
+              <View>
+                <Text style={styles.sectionTitle}>Paylaşılan kaynaklar</Text>
+                <Text style={styles.sectionSub}>Bu derse ait materyaller</Text>
+              </View>
+              <Text style={styles.count}>{filteredResources.length} KAYNAK</Text>
+            </View>
+
+            {filteredResources.length === 0 ? (
+              <View style={styles.empty}>
+                <Text style={styles.emptyIcon}>▤</Text>
+                <Text style={styles.emptyTitle}>Henüz kaynak yok</Text>
+                <Text style={styles.emptyText}>İlk kaynağı sen paylaşabilirsin.</Text>
+              </View>
             ) : (
-              
-resources.map((item, index) => (
-  <View key={index} style={styles.listItem}>
-    <Text style={styles.listText}>📄 {item.title}</Text>
-
-    <Text style={styles.listText}>
-      Ders: {item.course}
-    </Text>
-
-    <TouchableOpacity
-      onPress={() => {
-        Linking.openURL(item.url).catch(() => {
-          alert('Kaynak bağlantısı açılamadı.');
-        });
-      }}
-    >
-      <Text style={styles.link}>Kaynağı Aç</Text>
-    </TouchableOpacity>
-  </View>
-))
-
+              filteredResources.map(item => (
+                <View key={item.id} style={styles.resourceCard}>
+                  <View style={styles.resourceIcon}>
+                    <Text style={styles.resourceIconText}>
+                      {item.type === 'PDF' ? 'PDF' : item.type === 'Video' ? '▶' : '↗'}
+                    </Text>
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.resourceTitle}>{item.title}</Text>
+                    <Text style={styles.resourceMeta}>{item.type} • {item.course}</Text>
+                  </View>
+                  <TouchableOpacity onPress={() => Linking.openURL(item.url)}>
+                    <Text style={styles.openLink}>Aç ↗</Text>
+                  </TouchableOpacity>
+                </View>
+              ))
             )}
-
-            <Text style={styles.note}>
-  Kaynak eklemek için kaynak adını, ders adını ve bağlantıyı gir.
-  Kaynağı Aç butonuyla paylaşılan bağlantıya ulaşabilirsin.
-  Dosyalar şu anda uygulamaya yüklenmez.
-</Text>
-
-            <TouchableOpacity style={styles.secondary} onPress={goBack}>
-              <Text style={styles.secondaryText}>Ana Menüye Dön</Text>
-            </TouchableOpacity>
           </>
         )}
-         </ScrollView>
+
+        {screen === 'messages' && (
+          <>
+            <Text style={styles.eyebrow}>TOPLULUK</Text>
+            <Text style={styles.pageTitle}>Mesajlaşma</Text>
+            <Text style={styles.sectionSub}>
+              Çalışma arkadaşlarınla iletişim kur.
+            </Text>
+
+            <View style={styles.chatPanel}>
+              <View style={styles.chatHeader}>
+                <View style={styles.chatAvatar}>
+                  <Text style={styles.chatAvatarText}>S</Text>
+                </View>
+                <View>
+                  <Text style={styles.chatTitle}>StudyMate Topluluğu</Text>
+                  <Text style={styles.chatOnline}>● Aktif sohbet</Text>
+                </View>
+              </View>
+
+              <View style={styles.chatMessages}>
+                {messages.map(item => (
+                  <View
+                    key={item.id}
+                    style={[
+                      styles.messageBubble,
+                      item.sender === 'Sen' && styles.myMessage,
+                    ]}
+                  >
+                    <Text style={styles.sender}>{item.sender}</Text>
+                    <Text style={styles.messageText}>{item.text}</Text>
+                  </View>
+                ))}
+              </View>
+
+              <View style={styles.messageInputRow}>
+                <TextInput
+                  style={styles.messageInput}
+                  placeholder="Mesajını yaz..."
+                  placeholderTextColor="#718096"
+                  value={message}
+                  onChangeText={setMessage}
+                />
+                <TouchableOpacity style={styles.sendButton} onPress={addMessage}>
+                  <Text style={styles.sendText}>➤</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+            <Text style={styles.demoNote}>
+              Not: Bu sürümde mesajlar yalnızca bu cihazdaki uygulama oturumunda tutulur.
+            </Text>
+          </>
+        )}
+      </ScrollView>
+
+      <View style={styles.footer}>
+        <Text style={styles.footerText}>STUDYMATE</Text>
+        <Text style={styles.footerDot}>●</Text>
+        <Text style={styles.footerText}>BİRLİKTE DAHA GÜÇLÜ</Text>
+      </View>
     </SafeAreaView>
-  </ImageBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  background: {
-    width: '100%',
-    height: '100%',
-    flex: 1,
-  },
-
-  container: {
-    flex: 1,
-    backgroundColor: '#101827',
-  },
-  content: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 28,
-    paddingVertical: 35,
+  container: { flex: 1, backgroundColor: '#080F1C' },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 22,
+    paddingVertical: 17,
+    borderBottomWidth: 1,
+    borderBottomColor: '#1D2939',
   },
   logo: {
-    width: 70,
-    height: 70,
-    borderRadius: 21,
-    backgroundColor: '#6366F1',
-    alignItems: 'center',
-    justifyContent: 'center',
-    alignSelf: 'center',
-    marginBottom: 20,
+    width: 42, height: 42, borderRadius: 13,
+    backgroundColor: '#16A36A', alignItems: 'center',
+    justifyContent: 'center', marginRight: 12,
   },
-  logoText: {
-    fontSize: 42,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
+  logoText: { color: '#FFFFFF', fontSize: 24, fontWeight: '900' },
+  brand: { color: '#F4F7FB', fontSize: 20, fontWeight: '800' },
+  tagline: { color: '#6D8296', fontSize: 9, letterSpacing: 2, marginTop: 3 },
+  onlineBadge: {
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: '#102B26', paddingHorizontal: 10,
+    paddingVertical: 7, borderRadius: 20,
   },
-  title: {
-    fontSize: 30,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
-    textAlign: 'center',
-    marginBottom: 12,
+  onlineDot: { width: 7, height: 7, borderRadius: 5, backgroundColor: '#28D995', marginRight: 6 },
+  onlineText: { color: '#55D9A2', fontSize: 11, fontWeight: '600' },
+  nav: {
+    flexDirection: 'row', marginHorizontal: 18, marginTop: 15,
+    padding: 5, backgroundColor: '#101B2B', borderRadius: 13,
   },
-  subtitle: {
-    fontSize: 17,
-    fontWeight: '600',
-    color: '#A5B4FC',
-    textAlign: 'center',
-    marginBottom: 22,
+  navItem: { flex: 1, paddingVertical: 12, alignItems: 'center', borderRadius: 9 },
+  navActive: { backgroundColor: '#1B8F62' },
+  navText: { color: '#91A0B3', fontSize: 12, fontWeight: '600' },
+  navTextActive: { color: '#FFFFFF' },
+  content: { padding: 20, paddingBottom: 35 },
+  hero: {
+    backgroundColor: '#101E2D', borderWidth: 1, borderColor: '#1C3441',
+    borderRadius: 20, padding: 24, marginBottom: 28,
   },
-  description: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: '#CBD5E1',
-    textAlign: 'center',
-    marginBottom: 28,
+  eyebrow: { color: '#36D69A', fontSize: 10, fontWeight: '800', letterSpacing: 2, marginBottom: 10 },
+  heroTitle: { color: '#F4F7FB', fontSize: 29, fontWeight: '800' },
+  heroTitleGreen: { color: '#36D69A', fontSize: 29, fontWeight: '800' },
+  heroDesc: { color: '#91A0B3', fontSize: 13, lineHeight: 21, marginTop: 12, maxWidth: 420 },
+  sectionHeader: {
+    flexDirection: 'row', justifyContent: 'space-between',
+    alignItems: 'center', marginBottom: 15, marginTop: 8,
   },
-  primary: {
-  width: 240,
-  alignSelf: 'center',
-  backgroundColor: '#6366F1',
-  padding: 14,
-  borderRadius: 12,
-  alignItems: 'center',
-  marginBottom: 14,
-},
-  primaryText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: 'bold',
+  sectionTitle: { color: '#F4F7FB', fontSize: 19, fontWeight: '800' },
+  sectionSub: { color: '#8191A5', fontSize: 12, marginTop: 5 },
+  count: { color: '#39D69A', fontSize: 10, fontWeight: '800', letterSpacing: 1 },
+  courseGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  courseCard: {
+    width: '48%', minHeight: 110, backgroundColor: '#111D2D',
+    borderWidth: 1, borderColor: '#243449', borderRadius: 16,
+    padding: 14, justifyContent: 'space-between',
   },
-  secondary: {
-  width: 240,
-  alignSelf: 'center',
-  borderWidth: 1,
-  borderColor: '#6366F1',
-  padding: 13,
-  borderRadius: 12,
-  alignItems: 'center',
-  marginBottom: 14,
-},
-  secondaryText: {
-    color: '#C7D2FE',
-    fontSize: 16,
-    fontWeight: 'bold',
+  courseSelected: { borderColor: '#36D69A', backgroundColor: '#122A28' },
+  courseTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  courseIcon: {
+    width: 34, height: 34, borderRadius: 10,
+    backgroundColor: '#183C36', alignItems: 'center', justifyContent: 'center',
   },
+  courseIconText: { color: '#4CE0A8', fontSize: 19, fontWeight: '800' },
+  arrow: { color: '#6F8298', fontSize: 17 },
+  courseName: { color: '#E8EEF5', fontSize: 13, fontWeight: '700', marginTop: 15, lineHeight: 19 },
+  courseAction: { color: '#42C995', fontSize: 10, marginTop: 8 },
+  back: { color: '#45D7A0', fontSize: 13, marginBottom: 24, fontWeight: '600' },
+  pageTitle: { color: '#F4F7FB', fontSize: 27, fontWeight: '800', marginBottom: 8 },
+  panel: {
+    backgroundColor: '#111D2D', borderWidth: 1, borderColor: '#243449',
+    borderRadius: 17, padding: 18, marginTop: 22, marginBottom: 28,
+  },
+  panelTitle: { color: '#F4F7FB', fontSize: 16, fontWeight: '800', marginBottom: 18 },
+  inputLabel: { color: '#8FA1B5', fontSize: 10, fontWeight: '800', letterSpacing: 1, marginBottom: 8, marginTop: 8 },
   input: {
-  width: 280,
-  alignSelf: 'center',
-  backgroundColor: '#1E293B',
-  borderWidth: 1,
-  borderColor: '#334155',
-  borderRadius: 12,
-  padding: 13,
-  color: '#FFFFFF',
-  fontSize: 15,
-  marginBottom: 14,
-},
-  link: {
-    color: '#A5B4FC',
-    textAlign: 'center',
-    padding: 12,
+    backgroundColor: '#0A1422', borderWidth: 1, borderColor: '#29394C',
+    borderRadius: 10, padding: 13, color: '#FFFFFF', fontSize: 13,
   },
-  menuCard: {
-    backgroundColor: '#1E293B',
-    borderWidth: 1,
-    borderColor: '#334155',
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 16,
+  typeRow: { flexDirection: 'row', gap: 9, marginTop: 4 },
+  typeButton: {
+    borderWidth: 1, borderColor: '#314256', borderRadius: 9,
+    paddingVertical: 9, paddingHorizontal: 17,
   },
-  cardTitle: {
-    color: '#FFFFFF',
-    fontSize: 19,
-    fontWeight: 'bold',
-    marginBottom: 8,
+  typeActive: { backgroundColor: '#174D3B', borderColor: '#36D69A' },
+  typeText: { color: '#9AABBD', fontSize: 12, fontWeight: '600' },
+  typeTextActive: { color: '#61E6B1' },
+  primaryButton: {
+    backgroundColor: '#159765', borderRadius: 10,
+    padding: 14, alignItems: 'center', marginTop: 18,
   },
-  cardDescription: {
-    color: '#CBD5E1',
-    fontSize: 14,
-    lineHeight: 21,
-  },
-  backButton: {
-    alignSelf: 'flex-start',
-    marginBottom: 18,
-    padding: 8,
-  },
-  backText: {
-    color: '#A5B4FC',
-    fontSize: 16,
-  },
+  primaryButtonText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
   empty: {
-    color: '#94A3B8',
-    textAlign: 'center',
-    padding: 18,
+    backgroundColor: '#111D2D', borderRadius: 15, padding: 30,
+    alignItems: 'center', borderWidth: 1, borderColor: '#243449',
   },
-  listItem: {
-    backgroundColor: '#1E293B',
-    padding: 14,
-    borderRadius: 10,
-    marginBottom: 8,
+  emptyIcon: { color: '#39D69A', fontSize: 30, marginBottom: 10 },
+  emptyTitle: { color: '#EAF0F7', fontSize: 15, fontWeight: '700' },
+  emptyText: { color: '#8495A9', fontSize: 12, marginTop: 6 },
+  resourceCard: {
+    flexDirection: 'row', alignItems: 'center', gap: 12,
+    backgroundColor: '#111D2D', borderWidth: 1, borderColor: '#243449',
+    padding: 14, borderRadius: 13, marginBottom: 10,
   },
-  listText: {
-    color: '#FFFFFF',
-    fontSize: 15,
+  resourceIcon: {
+    width: 42, height: 42, borderRadius: 11, backgroundColor: '#183C36',
+    alignItems: 'center', justifyContent: 'center',
   },
-  note: {
-    color: '#94A3B8',
-    fontSize: 12,
-    lineHeight: 18,
-    marginVertical: 12,
+  resourceIconText: { color: '#55DCA7', fontWeight: '900', fontSize: 12 },
+  resourceTitle: { color: '#EAF0F7', fontSize: 13, fontWeight: '700' },
+  resourceMeta: { color: '#8395A9', fontSize: 10, marginTop: 5 },
+  openLink: { color: '#4AD9A1', fontSize: 12, fontWeight: '800' },
+  chatPanel: {
+    backgroundColor: '#111D2D', borderWidth: 1, borderColor: '#243449',
+    borderRadius: 17, marginTop: 22, overflow: 'hidden',
   },
-  sectionTitle: {
-    color: '#FFFFFF',
-    fontSize: 17,
-    fontWeight: 'bold',
-    marginVertical: 12,
+  chatHeader: {
+    flexDirection: 'row', alignItems: 'center', padding: 15,
+    borderBottomWidth: 1, borderBottomColor: '#26364A',
   },
+  chatAvatar: {
+    width: 39, height: 39, borderRadius: 13, backgroundColor: '#159765',
+    alignItems: 'center', justifyContent: 'center', marginRight: 11,
+  },
+  chatAvatarText: { color: '#FFFFFF', fontWeight: '900', fontSize: 19 },
+  chatTitle: { color: '#F4F7FB', fontSize: 13, fontWeight: '800' },
+  chatOnline: { color: '#43D59B', fontSize: 10, marginTop: 4 },
+  chatMessages: { padding: 15, minHeight: 220, gap: 12 },
+  messageBubble: {
+    alignSelf: 'flex-start', maxWidth: '85%',
+    backgroundColor: '#1B2A3C', padding: 12, borderRadius: 13,
+  },
+  myMessage: { alignSelf: 'flex-end', backgroundColor: '#155A43' },
+  sender: { color: '#5DE0AC', fontSize: 10, fontWeight: '800', marginBottom: 5 },
+  messageText: { color: '#EDF3F8', fontSize: 13, lineHeight: 19 },
+  messageInputRow: {
+    flexDirection: 'row', alignItems: 'center', gap: 9,
+    padding: 12, borderTopWidth: 1, borderTopColor: '#26364A',
+  },
+  messageInput: {
+    flex: 1, backgroundColor: '#0A1422', borderRadius: 10,
+    paddingHorizontal: 13, paddingVertical: 12, color: '#FFFFFF', fontSize: 13,
+  },
+  sendButton: {
+    width: 43, height: 43, backgroundColor: '#159765',
+    borderRadius: 11, alignItems: 'center', justifyContent: 'center',
+  },
+  sendText: { color: '#FFFFFF', fontSize: 19, fontWeight: '800' },
+  demoNote: { color: '#718399', fontSize: 11, lineHeight: 17, marginTop: 13 },
+  footer: {
+    flexDirection: 'row', justifyContent: 'center', alignItems: 'center',
+    gap: 8, paddingVertical: 13, borderTopWidth: 1, borderTopColor: '#1D2939',
+  },
+  footerText: { color: '#6D8296', fontSize: 9, fontWeight: '800', letterSpacing: 1.2 },
+  footerDot: { color: '#36D69A', fontSize: 8 },
 });
