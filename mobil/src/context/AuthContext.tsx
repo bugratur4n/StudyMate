@@ -2,7 +2,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 interface User {
-  id?: number;
+  id?: string;
   name: string;
   email: string;
   department?: string;

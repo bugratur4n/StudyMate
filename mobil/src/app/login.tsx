@@ -54,7 +54,8 @@ export default function LoginScreen() {
             email: data.user?.email || email.trim(),
             department: data.user?.department || 'Bilgisayar Mühendisliği',
           },
-          data.token
+          data.token,
+          rememberMe
         );
 
         router.replace('/');
