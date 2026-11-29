@@ -1,6 +1,7 @@
-import { router } from 'expo-router';
+import { router, Redirect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React from 'react';
+import { useAuth } from '../context/AuthContext';
 import {
   Pressable,
   ScrollView,
@@ -47,6 +48,9 @@ const howItWorks = [
 
 export default function HomeScreen() {
   const [showSubscription, setShowSubscription] = React.useState(false);
+  const { isAuthenticated } = useAuth();
+
+  if (!isAuthenticated) return <Redirect href="/welcome" />;
 
   const handleDepartmentSelect = () => {
     router.push('/classes');
@@ -75,6 +79,13 @@ export default function HomeScreen() {
               </Text>
             </View>
           </View>
+
+          <Pressable
+            style={({ pressed }) => [styles.profileIconButton, pressed && { opacity: 0.7 }]}
+            onPress={() => router.push('/profile')}
+          >
+            <Text style={styles.profileIconText}>👤 Profil</Text>
+          </Pressable>
         </View>
 
         {/* HERO */}
@@ -616,6 +627,9 @@ const styles = StyleSheet.create({
   /* HEADER */
 
   header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     marginBottom: 22,
   },
 
@@ -652,6 +666,18 @@ const styles = StyleSheet.create({
     color: '#7C9090',
     marginTop: 2,
     letterSpacing: 0.3,
+  },
+
+  profileIconButton: {
+    backgroundColor: '#F3F4F6',
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 20,
+  },
+  profileIconText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#374151',
   },
 
   /* HERO */
