@@ -120,9 +120,12 @@ export default function App() {
 
       <TouchableOpacity
         style={[styles.navItem, screen === 'resources' && styles.navActive]}
-        onPress={() => selectedCourse
-          ? setScreen('resources')
-          : Alert.alert('Ders seç', 'Önce bir ders seçmelisin.')}
+onPress={() => {
+  if (!selectedCourse) {
+    setSelectedCourse(courses[0]);
+  }
+  setScreen('resources');
+}}
       >
         <Text style={[styles.navText, screen === 'resources' && styles.navTextActive]}>
           ▤  Kaynaklar
@@ -345,156 +348,205 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#080F1C' },
+  container: { flex: 1, backgroundColor: '#F0FAFC' },
+
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 22,
-    paddingVertical: 17,
-    borderBottomWidth: 1,
-    borderBottomColor: '#1D2939',
+    flexDirection: 'row', alignItems: 'center',
+    paddingHorizontal: 22, paddingVertical: 17,
+    backgroundColor: '#FFFFFF',
+    borderBottomWidth: 1, borderBottomColor: '#E2F0F2',
   },
   logo: {
     width: 42, height: 42, borderRadius: 13,
-    backgroundColor: '#16A36A', alignItems: 'center',
+    backgroundColor: '#45BFCB', alignItems: 'center',
     justifyContent: 'center', marginRight: 12,
   },
   logoText: { color: '#FFFFFF', fontSize: 24, fontWeight: '900' },
-  brand: { color: '#F4F7FB', fontSize: 20, fontWeight: '800' },
-  tagline: { color: '#6D8296', fontSize: 9, letterSpacing: 2, marginTop: 3 },
+  brand: { color: '#294650', fontSize: 20, fontWeight: '800' },
+  tagline: { color: '#8BA2A8', fontSize: 9, letterSpacing: 2, marginTop: 3 },
+
   onlineBadge: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: '#102B26', paddingHorizontal: 10,
+    backgroundColor: '#DDF5F8', paddingHorizontal: 10,
     paddingVertical: 7, borderRadius: 20,
   },
-  onlineDot: { width: 7, height: 7, borderRadius: 5, backgroundColor: '#28D995', marginRight: 6 },
-  onlineText: { color: '#55D9A2', fontSize: 11, fontWeight: '600' },
+  onlineDot: {
+    width: 7, height: 7, borderRadius: 5,
+    backgroundColor: '#45BFCB', marginRight: 6,
+  },
+  onlineText: { color: '#238E9B', fontSize: 11, fontWeight: '600' },
+
   nav: {
     flexDirection: 'row', marginHorizontal: 18, marginTop: 15,
-    padding: 5, backgroundColor: '#101B2B', borderRadius: 13,
+    padding: 5, backgroundColor: '#E5F3F6', borderRadius: 13,
   },
   navItem: { flex: 1, paddingVertical: 12, alignItems: 'center', borderRadius: 9 },
-  navActive: { backgroundColor: '#1B8F62' },
-  navText: { color: '#91A0B3', fontSize: 12, fontWeight: '600' },
+  navActive: { backgroundColor: '#45BFCB' },
+  navText: { color: '#78939B', fontSize: 12, fontWeight: '600' },
   navTextActive: { color: '#FFFFFF' },
+
   content: { padding: 20, paddingBottom: 35 },
+
   hero: {
-    backgroundColor: '#101E2D', borderWidth: 1, borderColor: '#1C3441',
-    borderRadius: 20, padding: 24, marginBottom: 28,
+    backgroundColor: '#DDF5F8', borderWidth: 1,
+    borderColor: '#CBECEF', borderRadius: 20,
+    padding: 24, marginBottom: 28,
   },
-  eyebrow: { color: '#36D69A', fontSize: 10, fontWeight: '800', letterSpacing: 2, marginBottom: 10 },
-  heroTitle: { color: '#F4F7FB', fontSize: 29, fontWeight: '800' },
-  heroTitleGreen: { color: '#36D69A', fontSize: 29, fontWeight: '800' },
-  heroDesc: { color: '#91A0B3', fontSize: 13, lineHeight: 21, marginTop: 12, maxWidth: 420 },
+  eyebrow: {
+    color: '#238E9B', fontSize: 10,
+    fontWeight: '800', letterSpacing: 2, marginBottom: 10,
+  },
+  heroTitle: { color: '#294650', fontSize: 29, fontWeight: '800' },
+  heroTitleGreen: { color: '#45BFCB', fontSize: 29, fontWeight: '800' },
+  heroDesc: {
+    color: '#78939B', fontSize: 13,
+    lineHeight: 21, marginTop: 12, maxWidth: 420,
+  },
+
   sectionHeader: {
     flexDirection: 'row', justifyContent: 'space-between',
     alignItems: 'center', marginBottom: 15, marginTop: 8,
   },
-  sectionTitle: { color: '#F4F7FB', fontSize: 19, fontWeight: '800' },
-  sectionSub: { color: '#8191A5', fontSize: 12, marginTop: 5 },
-  count: { color: '#39D69A', fontSize: 10, fontWeight: '800', letterSpacing: 1 },
+  sectionTitle: { color: '#294650', fontSize: 19, fontWeight: '800' },
+  sectionSub: { color: '#8BA2A8', fontSize: 12, marginTop: 5 },
+  count: { color: '#238E9B', fontSize: 10, fontWeight: '800', letterSpacing: 1 },
+
   courseGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   courseCard: {
-    width: '48%', minHeight: 110, backgroundColor: '#111D2D',
-    borderWidth: 1, borderColor: '#243449', borderRadius: 16,
+    width: '48%', minHeight: 110,
+    backgroundColor: '#FFFFFF', borderWidth: 1,
+    borderColor: '#DCECEF', borderRadius: 16,
     padding: 14, justifyContent: 'space-between',
   },
-  courseSelected: { borderColor: '#36D69A', backgroundColor: '#122A28' },
-  courseTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  courseSelected: { borderColor: '#45BFCB', backgroundColor: '#E8F8FA' },
+  courseTop: {
+    flexDirection: 'row', justifyContent: 'space-between',
+    alignItems: 'center',
+  },
   courseIcon: {
     width: 34, height: 34, borderRadius: 10,
-    backgroundColor: '#183C36', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: '#DDF5F8', alignItems: 'center',
+    justifyContent: 'center',
   },
-  courseIconText: { color: '#4CE0A8', fontSize: 19, fontWeight: '800' },
-  arrow: { color: '#6F8298', fontSize: 17 },
-  courseName: { color: '#E8EEF5', fontSize: 13, fontWeight: '700', marginTop: 15, lineHeight: 19 },
-  courseAction: { color: '#42C995', fontSize: 10, marginTop: 8 },
-  back: { color: '#45D7A0', fontSize: 13, marginBottom: 24, fontWeight: '600' },
-  pageTitle: { color: '#F4F7FB', fontSize: 27, fontWeight: '800', marginBottom: 8 },
+  courseIconText: { color: '#238E9B', fontSize: 19, fontWeight: '800' },
+  arrow: { color: '#8BA2A8', fontSize: 17 },
+  courseName: {
+    color: '#36535D', fontSize: 13,
+    fontWeight: '700', marginTop: 15, lineHeight: 19,
+  },
+  courseAction: { color: '#238E9B', fontSize: 10, marginTop: 8 },
+
+  back: { color: '#238E9B', fontSize: 13, marginBottom: 24, fontWeight: '600' },
+  pageTitle: {
+    color: '#294650', fontSize: 27,
+    fontWeight: '800', marginBottom: 8,
+  },
+
   panel: {
-    backgroundColor: '#111D2D', borderWidth: 1, borderColor: '#243449',
-    borderRadius: 17, padding: 18, marginTop: 22, marginBottom: 28,
+    backgroundColor: '#FFFFFF', borderWidth: 1,
+    borderColor: '#DCECEF', borderRadius: 17,
+    padding: 18, marginTop: 22, marginBottom: 28,
   },
-  panelTitle: { color: '#F4F7FB', fontSize: 16, fontWeight: '800', marginBottom: 18 },
-  inputLabel: { color: '#8FA1B5', fontSize: 10, fontWeight: '800', letterSpacing: 1, marginBottom: 8, marginTop: 8 },
+  panelTitle: { color: '#294650', fontSize: 16, fontWeight: '800', marginBottom: 18 },
+  inputLabel: {
+    color: '#78939B', fontSize: 10, fontWeight: '800',
+    letterSpacing: 1, marginBottom: 8, marginTop: 8,
+  },
   input: {
-    backgroundColor: '#0A1422', borderWidth: 1, borderColor: '#29394C',
-    borderRadius: 10, padding: 13, color: '#FFFFFF', fontSize: 13,
+    backgroundColor: '#F5FAFB', borderWidth: 1,
+    borderColor: '#DCECEF', borderRadius: 10,
+    padding: 13, color: '#294650', fontSize: 13,
   },
+
   typeRow: { flexDirection: 'row', gap: 9, marginTop: 4 },
   typeButton: {
-    borderWidth: 1, borderColor: '#314256', borderRadius: 9,
-    paddingVertical: 9, paddingHorizontal: 17,
+    borderWidth: 1, borderColor: '#DCECEF',
+    borderRadius: 9, paddingVertical: 9, paddingHorizontal: 17,
   },
-  typeActive: { backgroundColor: '#174D3B', borderColor: '#36D69A' },
-  typeText: { color: '#9AABBD', fontSize: 12, fontWeight: '600' },
-  typeTextActive: { color: '#61E6B1' },
+  typeActive: { backgroundColor: '#DDF5F8', borderColor: '#45BFCB' },
+  typeText: { color: '#78939B', fontSize: 12, fontWeight: '600' },
+  typeTextActive: { color: '#238E9B' },
+
   primaryButton: {
-    backgroundColor: '#159765', borderRadius: 10,
+    backgroundColor: '#45BFCB', borderRadius: 10,
     padding: 14, alignItems: 'center', marginTop: 18,
   },
   primaryButtonText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
+
   empty: {
-    backgroundColor: '#111D2D', borderRadius: 15, padding: 30,
-    alignItems: 'center', borderWidth: 1, borderColor: '#243449',
+    backgroundColor: '#FFFFFF', borderRadius: 15, padding: 30,
+    alignItems: 'center', borderWidth: 1, borderColor: '#DCECEF',
   },
-  emptyIcon: { color: '#39D69A', fontSize: 30, marginBottom: 10 },
-  emptyTitle: { color: '#EAF0F7', fontSize: 15, fontWeight: '700' },
-  emptyText: { color: '#8495A9', fontSize: 12, marginTop: 6 },
+  emptyIcon: { color: '#45BFCB', fontSize: 30, marginBottom: 10 },
+  emptyTitle: { color: '#36535D', fontSize: 15, fontWeight: '700' },
+  emptyText: { color: '#8BA2A8', fontSize: 12, marginTop: 6 },
+
   resourceCard: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    backgroundColor: '#111D2D', borderWidth: 1, borderColor: '#243449',
-    padding: 14, borderRadius: 13, marginBottom: 10,
+    backgroundColor: '#FFFFFF', borderWidth: 1,
+    borderColor: '#DCECEF', padding: 14,
+    borderRadius: 13, marginBottom: 10,
   },
   resourceIcon: {
-    width: 42, height: 42, borderRadius: 11, backgroundColor: '#183C36',
-    alignItems: 'center', justifyContent: 'center',
+    width: 42, height: 42, borderRadius: 11,
+    backgroundColor: '#DDF5F8', alignItems: 'center',
+    justifyContent: 'center',
   },
-  resourceIconText: { color: '#55DCA7', fontWeight: '900', fontSize: 12 },
-  resourceTitle: { color: '#EAF0F7', fontSize: 13, fontWeight: '700' },
-  resourceMeta: { color: '#8395A9', fontSize: 10, marginTop: 5 },
-  openLink: { color: '#4AD9A1', fontSize: 12, fontWeight: '800' },
+  resourceIconText: { color: '#238E9B', fontWeight: '900', fontSize: 12 },
+  resourceTitle: { color: '#36535D', fontSize: 13, fontWeight: '700' },
+  resourceMeta: { color: '#8BA2A8', fontSize: 10, marginTop: 5 },
+  openLink: { color: '#238E9B', fontSize: 12, fontWeight: '800' },
+
   chatPanel: {
-    backgroundColor: '#111D2D', borderWidth: 1, borderColor: '#243449',
-    borderRadius: 17, marginTop: 22, overflow: 'hidden',
+    backgroundColor: '#FFFFFF', borderWidth: 1,
+    borderColor: '#DCECEF', borderRadius: 17,
+    marginTop: 22, overflow: 'hidden',
   },
   chatHeader: {
     flexDirection: 'row', alignItems: 'center', padding: 15,
-    borderBottomWidth: 1, borderBottomColor: '#26364A',
+    borderBottomWidth: 1, borderBottomColor: '#E2F0F2',
   },
   chatAvatar: {
-    width: 39, height: 39, borderRadius: 13, backgroundColor: '#159765',
-    alignItems: 'center', justifyContent: 'center', marginRight: 11,
+    width: 39, height: 39, borderRadius: 13,
+    backgroundColor: '#45BFCB', alignItems: 'center',
+    justifyContent: 'center', marginRight: 11,
   },
   chatAvatarText: { color: '#FFFFFF', fontWeight: '900', fontSize: 19 },
-  chatTitle: { color: '#F4F7FB', fontSize: 13, fontWeight: '800' },
-  chatOnline: { color: '#43D59B', fontSize: 10, marginTop: 4 },
+  chatTitle: { color: '#294650', fontSize: 13, fontWeight: '800' },
+  chatOnline: { color: '#238E9B', fontSize: 10, marginTop: 4 },
+
   chatMessages: { padding: 15, minHeight: 220, gap: 12 },
   messageBubble: {
     alignSelf: 'flex-start', maxWidth: '85%',
-    backgroundColor: '#1B2A3C', padding: 12, borderRadius: 13,
+    backgroundColor: '#F0F8FA', padding: 12, borderRadius: 13,
   },
-  myMessage: { alignSelf: 'flex-end', backgroundColor: '#155A43' },
-  sender: { color: '#5DE0AC', fontSize: 10, fontWeight: '800', marginBottom: 5 },
-  messageText: { color: '#EDF3F8', fontSize: 13, lineHeight: 19 },
+  myMessage: { alignSelf: 'flex-end', backgroundColor: '#DDF5F8' },
+  sender: { color: '#238E9B', fontSize: 10, fontWeight: '800', marginBottom: 5 },
+  messageText: { color: '#36535D', fontSize: 13, lineHeight: 19 },
+
   messageInputRow: {
     flexDirection: 'row', alignItems: 'center', gap: 9,
-    padding: 12, borderTopWidth: 1, borderTopColor: '#26364A',
+    padding: 12, borderTopWidth: 1, borderTopColor: '#E2F0F2',
   },
   messageInput: {
-    flex: 1, backgroundColor: '#0A1422', borderRadius: 10,
-    paddingHorizontal: 13, paddingVertical: 12, color: '#FFFFFF', fontSize: 13,
+    flex: 1, backgroundColor: '#F5FAFB', borderRadius: 10,
+    paddingHorizontal: 13, paddingVertical: 12,
+    color: '#294650', fontSize: 13,
   },
   sendButton: {
-    width: 43, height: 43, backgroundColor: '#159765',
+    width: 43, height: 43, backgroundColor: '#45BFCB',
     borderRadius: 11, alignItems: 'center', justifyContent: 'center',
   },
   sendText: { color: '#FFFFFF', fontSize: 19, fontWeight: '800' },
-  demoNote: { color: '#718399', fontSize: 11, lineHeight: 17, marginTop: 13 },
+
+  demoNote: { color: '#8BA2A8', fontSize: 11, lineHeight: 17, marginTop: 13 },
+
   footer: {
-    flexDirection: 'row', justifyContent: 'center', alignItems: 'center',
-    gap: 8, paddingVertical: 13, borderTopWidth: 1, borderTopColor: '#1D2939',
+    flexDirection: 'row', justifyContent: 'center',
+    alignItems: 'center', gap: 8, paddingVertical: 13,
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 1, borderTopColor: '#E2F0F2',
   },
-  footerText: { color: '#6D8296', fontSize: 9, fontWeight: '800', letterSpacing: 1.2 },
-  footerDot: { color: '#36D69A', fontSize: 8 },
+  footerText: { color: '#8BA2A8', fontSize: 9, fontWeight: '800', letterSpacing: 1.2 },
+  footerDot: { color: '#45BFCB', fontSize: 8 },
 });
