@@ -15,8 +15,10 @@ exports.register = async (req, res) => {
       return res.status(400).json({ message: 'Şifre en az 6 karakter olmalıdır.' });
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
+
     // 1. Email kullanımda mı kontrol et
-    const userCheck = await db.query('SELECT * FROM users WHERE email = $1', [email]);
+    const userCheck = await db.query('SELECT * FROM users WHERE LOWER(email) = $1', [normalizedEmail]);
     if (userCheck.rows.length > 0) {
       return res.status(400).json({ message: 'Bu e-posta adresi zaten kullanımda.' });
     }
@@ -28,7 +30,7 @@ exports.register = async (req, res) => {
     // 3. Kullanıcıyı veritabanına kaydet
     const newUser = await db.query(
       'INSERT INTO users (first_name, last_name, email, password_hash) VALUES ($1, $2, $3, $4) RETURNING id, first_name, last_name, email, department',
-      [first_name, last_name, email, password_hash]
+      [first_name, last_name, normalizedEmail, password_hash]
     );
 
     res.status(201).json({
@@ -51,8 +53,10 @@ exports.login = async (req, res) => {
       return res.status(400).json({ message: 'E-posta ve şifre zorunludur.' });
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
+
     // 1. Kullanıcıyı bul
-    const userResult = await db.query('SELECT * FROM users WHERE email = $1', [email]);
+    const userResult = await db.query('SELECT * FROM users WHERE LOWER(email) = $1', [normalizedEmail]);
     if (userResult.rows.length === 0) {
       return res.status(400).json({ message: 'Geçersiz e-posta veya şifre.' });
     }
