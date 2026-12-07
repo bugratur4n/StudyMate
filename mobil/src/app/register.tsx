@@ -18,9 +18,16 @@ type FeedbackType = {
   text: string;
 } | null;
 
+const DEPARTMENTS = [
+  'Bilgisayar Mühendisliği',
+  'Diğer'
+];
+
 export default function RegisterScreen() {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
+  const [selectedDepartment, setSelectedDepartment] = useState('Bilgisayar Mühendisliği');
+  const [customDepartment, setCustomDepartment] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -32,10 +39,23 @@ export default function RegisterScreen() {
   const handleRegister = async () => {
     setFeedback(null);
 
+    const finalDepartment =
+      selectedDepartment === 'Diğer'
+        ? customDepartment.trim()
+        : selectedDepartment;
+
     if (!firstName.trim() || !lastName.trim() || !email.trim() || !password) {
       setFeedback({
         type: 'error',
         text: 'Lütfen tüm alanları doldurunuz.',
+      });
+      return;
+    }
+
+    if (!finalDepartment) {
+      setFeedback({
+        type: 'error',
+        text: 'Lütfen bölüm bilginizi seçiniz veya giriniz.',
       });
       return;
     }
@@ -58,6 +78,7 @@ export default function RegisterScreen() {
           lastName: lastName.trim(),
           first_name: firstName.trim(),
           last_name: lastName.trim(),
+          department: finalDepartment,
           email: email.trim(),
           password,
         }),
@@ -145,6 +166,54 @@ export default function RegisterScreen() {
                 if (feedback) setFeedback(null);
               }}
             />
+          </View>
+
+          {/* Bölüm Seçici */}
+          <View style={styles.deptSection}>
+            <View style={styles.deptHeader}>
+              <Ionicons name="school-outline" size={18} color="#0F2C3D" style={{ marginRight: 6 }} />
+              <Text style={styles.deptLabel}>Bölümünüz</Text>
+            </View>
+
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.deptChipsRow}
+            >
+              {DEPARTMENTS.map((dept) => {
+                const isSelected = selectedDepartment === dept;
+                return (
+                  <TouchableOpacity
+                    key={dept}
+                    style={[styles.deptChip, isSelected && styles.deptChipSelected]}
+                    onPress={() => {
+                      setSelectedDepartment(dept);
+                      if (feedback) setFeedback(null);
+                    }}
+                  >
+                    <Text style={[styles.deptChipText, isSelected && styles.deptChipTextSelected]}>
+                      {dept}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+
+            {selectedDepartment === 'Diğer' && (
+              <View style={[styles.inputContainer, { marginTop: 8, marginBottom: 0 }]}>
+                <Ionicons name="create-outline" size={20} color="#0F2C3D" style={styles.inputIcon} />
+                <TextInput
+                  style={styles.input}
+                  placeholder="Bölüm adınızı yazınız"
+                  placeholderTextColor="#8A9A9D"
+                  value={customDepartment}
+                  onChangeText={(text) => {
+                    setCustomDepartment(text);
+                    if (feedback) setFeedback(null);
+                  }}
+                />
+              </View>
+            )}
           </View>
 
           {/* E-posta Input */}
@@ -334,6 +403,47 @@ const styles = StyleSheet.create({
   },
   inputIcon: { marginRight: 10 },
   input: { flex: 1, fontSize: 15, color: '#0F2C3D' },
+
+  // Bölüm Seçici Stilleri
+  deptSection: {
+    marginBottom: 12,
+  },
+  deptHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+    paddingHorizontal: 4,
+  },
+  deptLabel: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#0F2C3D',
+  },
+  deptChipsRow: {
+    gap: 8,
+    paddingVertical: 2,
+  },
+  deptChip: {
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 12,
+    backgroundColor: '#F3F9F7',
+    borderWidth: 1,
+    borderColor: '#D4E6E0',
+  },
+  deptChipSelected: {
+    backgroundColor: '#1A9893',
+    borderColor: '#1A9893',
+  },
+  deptChipText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#5C7074',
+  },
+  deptChipTextSelected: {
+    color: '#FFF',
+  },
+
   feedbackBox: {
     flexDirection: 'row',
     alignItems: 'center',

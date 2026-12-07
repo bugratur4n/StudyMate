@@ -13,7 +13,7 @@ interface AuthContextType {
   token: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (userData: User, userToken: string) => Promise<void>;
+  login: (userData: User, userToken: string, rememberMe?: boolean) => Promise<void>;
   logout: () => Promise<void>;
   updateUser: (updatedData: Partial<User>) => Promise<void>;
 }
@@ -26,33 +26,39 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-  const loadStoredAuth = async () => {
-    try {
-      const storedToken = await AsyncStorage.getItem('userToken');
-      const storedUser = await AsyncStorage.getItem('userData');
+    const loadStoredAuth = async () => {
+      try {
+        const storedToken = await AsyncStorage.getItem('userToken');
+        const storedUser = await AsyncStorage.getItem('userData');
 
-      if (storedToken) {
-        setToken(storedToken);
+        if (storedToken) {
+          setToken(storedToken);
+        }
+
+        if (storedUser) {
+          setUser(JSON.parse(storedUser));
+        }
+      } catch (error) {
+        console.error('Oturum bilgileri yüklenirken hata:', error);
+      } finally {
+        setIsLoading(false);
       }
+    };
 
-      if (storedUser) {
-        setUser(JSON.parse(storedUser));
-      }
-    } catch (error) {
-      console.error('Oturum bilgileri yüklenirken hata:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    loadStoredAuth();
+  }, []);
 
-  loadStoredAuth();
-}, []);
-
-  const login = async (userData: User, userToken: string) => {
+  const login = async (userData: User, userToken: string, rememberMe: boolean = true) => {
     setUser(userData);
     setToken(userToken);
-    await AsyncStorage.setItem('userToken', userToken);
-    await AsyncStorage.setItem('userData', JSON.stringify(userData));
+
+    if (rememberMe) {
+      await AsyncStorage.setItem('userToken', userToken);
+      await AsyncStorage.setItem('userData', JSON.stringify(userData));
+    } else {
+      await AsyncStorage.removeItem('userToken');
+      await AsyncStorage.removeItem('userData');
+    }
   };
 
   const logout = async () => {
@@ -62,7 +68,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await AsyncStorage.removeItem('userData');
   };
 
-  // Profil bilgilerini dinamik g├╝ncelleme ve haf─▒zaya kaydetme
+  // Profil bilgilerini dinamik güncelleme ve hafızaya kaydetme
   const updateUser = async (updatedData: Partial<User>) => {
     if (!user) return;
     const newUserData = { ...user, ...updatedData };
@@ -80,7 +86,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
-    throw new Error('useAuth, bir AuthProvider i├ğerisinde kullan─▒lmal─▒d─▒r.');
+    throw new Error('useAuth, bir AuthProvider içerisinde kullanılmalıdır.');
   }
   return context;
 };
