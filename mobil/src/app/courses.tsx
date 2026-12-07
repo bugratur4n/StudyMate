@@ -7,55 +7,52 @@ import {
   Text,
   View,
 } from 'react-native';
+import { useEffect, useState } from 'react';
+import { apiRequest } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
-const coursesByClass: Record<string, string[]> = {
-  '1. Sınıf': [
-    'Programlamaya Giriş',
-    'Matematik I',
-    'Fizik I',
-    'Bilgisayar Mühendisliğine Giriş',
-  ],
-  '2. Sınıf': [
-    'Veri Yapıları',
-    'Nesneye Yönelik Programlama',
-    'Ayrık Matematik',
-    'Bilgisayar Organizasyonu',
-  ],
-  '3. Sınıf': [
-    'İşletim Sistemleri',
-    'Veritabanı Yönetim Sistemleri',
-    'Bilgisayar Ağları',
-    'Yazılım Mühendisliği',
-  ],
-  '4. Sınıf': [
-    'Yapay Zeka',
-    'Makine Öğrenmesi',
-    'Bitirme Projesi',
-    'Proje Yönetimi',
-  ],
-  'Seçmeli Dersler': [
-    'Mobil Uygulama Geliştirme',
-    'Derin Öğrenme',
-    'Web Programlama',
-    'Siber Güvenlik',
-  ],
-};
 
 export default function CoursesScreen() {
-  const { className } = useLocalSearchParams();
+const { token, user } = useAuth();
+const { className } = useLocalSearchParams();
+const selectedClass = String(className || '1. Sınıf');
+const [courses, setCourses] = useState<any[]>([]);
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState('');
 
-  const selectedClass = String(className || '1. Sınıf');
-  const courses = coursesByClass[selectedClass] || [];
+useEffect(() => {
+  const fetchCourses = async () => {
+    if (!token) return;
+    setLoading(true);
 
-  const handleCourseSelect = (course: string) => {
-    router.push({
-      pathname: '/request',
-      params: {
-        course,
-        className: selectedClass,
-      },
-    });
+    try {
+      const yearMatch = selectedClass.match(/[1-4]/);
+const year = yearMatch ? yearMatch[0] : '';
+
+const data = await apiRequest(`/courses?year=${year}`, token);
+      setCourses(data.courses);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
+
+  fetchCourses();
+}, [token, selectedClass]);
+
+  
+
+  const handleCourseSelect = (course: { id: string; course_name: string }) => {
+  router.push({
+    pathname: '/request',
+    params: {
+      course: course.course_name,
+      courseId: course.id,
+      className: selectedClass,
+    },
+  });
+};
 
   return (
     <View style={styles.container}>
@@ -95,14 +92,14 @@ export default function CoursesScreen() {
           <View style={styles.circleTwo} />
           <View style={styles.circleThree} />
 
-          <View style={styles.heroTop}>
-            <View style={styles.heroBadge}>
-              <View style={styles.heroDot} />
-              <Text style={styles.heroBadgeText}>DERSLER</Text>
-            </View>
+         <View style={styles.heroTop}>
+  <View style={styles.heroBadge}>
+    <View style={styles.heroDot} />
+    <Text style={styles.heroEyebrow}>DERSLERİ KEŞ.</Text>
+  </View>
 
-            <Text style={styles.heroNumber}>03</Text>
-          </View>
+  <Text style={styles.heroNumber}>03</Text>
+</View>
 
           <Text style={styles.heroEyebrow}>DERSLERİ KEŞFET</Text>
 
@@ -151,13 +148,24 @@ export default function CoursesScreen() {
           </View>
         </View>
 
+        {loading && (
+        <Text style={{ textAlign: 'center', marginTop: 20 }}>
+          Dersler yükleniyor...
+        </Text>
+      )}
+
+      {!!error && (
+        <Text style={{ textAlign: 'center', color: 'red', marginTop: 20 }}>
+          {error}
+        </Text>
+      )}
+
         {/* COURSES */}
         <View style={styles.courseList}>
           {courses.map((course, index) => (
             <Pressable
-              key={course}
-              onPress={() => handleCourseSelect(course)}
-              style={({ pressed }) => [
+              key={course.id}
+onPress={() => handleCourseSelect(course)}              style={({ pressed }) => [
                 styles.courseCard,
                 pressed && styles.courseCardPressed,
               ]}
@@ -173,7 +181,7 @@ export default function CoursesScreen() {
                   DERS {String(index + 1).padStart(2, '0')}
                 </Text>
 
-                <Text style={styles.courseName}>{course}</Text>
+                <Text style={styles.courseName}>{course.course_name}</Text>
 
                 <View style={styles.openRow}>
                   <View style={styles.openDot} />
